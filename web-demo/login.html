@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · CMS 内容管理系统</title>
+<link rel="stylesheet" href="vendor/element-ui.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  [v-cloak] { display: none; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: #1f2937;
+    background: #f4f7fb;
+  }
+
+  .login-page { display: flex; min-height: 100vh; }
+
+  /* ---------- 左侧品牌区 ---------- */
+  .brand {
+    position: relative;
+    flex: 1.1;
+    display: flex;
+    flex-direction: column;
+    padding: 56px 64px;
+    color: #fff;
+    overflow: hidden;
+    background:
+      radial-gradient(900px 600px at 85% -10%, rgba(59, 130, 246, .45), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(99, 102, 241, .35), transparent 55%),
+      linear-gradient(160deg, #0b1220 0%, #111c33 55%, #0e1a2f 100%);
+  }
+  .brand::before {
+    content: "";
+    position: absolute; width: 460px; height: 460px;
+    right: -140px; top: -140px; border-radius: 50%;
+    border: 1px solid rgba(148, 163, 184, .18);
+    box-shadow: 0 0 0 80px rgba(148, 163, 184, .04),
+                0 0 0 160px rgba(148, 163, 184, .03);
+  }
+  .brand::after {
+    content: "";
+    position: absolute; width: 300px; height: 300px;
+    left: -120px; bottom: -120px; border-radius: 50%;
+    border: 1px solid rgba(148, 163, 184, .15);
+  }
+  .brand-inner { position: relative; z-index: 1; margin: auto 0; max-width: 460px; }
+  .brand-logo { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+  .brand-logo .mark {
+    width: 40px; height: 40px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 800;
+    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, .45);
+  }
+  .brand h1 {
+    margin: 46px 0 16px;
+    font-size: 40px; line-height: 1.25; font-weight: 700; letter-spacing: 1px;
+  }
+  .brand-sub { margin: 0; font-size: 16px; color: #94a3b8; letter-spacing: .5px; }
+  .brand-points { list-style: none; padding: 0; margin: 44px 0 0; display: grid; gap: 16px; }
+  .brand-points li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #cbd5e1; }
+  .brand-points i { color: #60a5fa; font-size: 16px; }
+  .brand-foot {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; gap: 18px;
+    font-size: 12.5px; color: #64748b;
+  }
+  .brand-foot b { color: #94a3b8; font-weight: 600; }
+  .brand-foot .sep { width: 1px; height: 12px; background: rgba(148,163,184,.3); }
+
+  /* ---------- 右侧登录区 ---------- */
+  .panel {
+    width: 46%; min-width: 440px;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff;
+    position: relative;
+    padding: 48px;
+  }
+  .login-box { width: 380px; max-width: 100%; }
+  .login-box h2 { margin: 0; font-size: 26px; font-weight: 700; color: #0f172a; }
+  .login-sub { margin: 8px 0 32px; font-size: 13.5px; color: #8a94a6; }
+
+  .el-form-item__label { font-weight: 600; color: #475569; padding-bottom: 6px; }
+  .login-options { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 22px; }
+  .login-options .link { font-size: 13px; color: #2563eb; cursor: pointer; text-decoration: none; }
+  .login-options .link:hover { text-decoration: underline; }
+
+  .login-btn {
+    width: 100%; height: 44px; border-radius: 9px; font-size: 15px;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    border: none;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, .28);
+  }
+  .login-btn:hover, .login-btn:focus { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
+
+  .demo-hint {
+    margin-top: 20px; padding: 11px 14px; border-radius: 9px;
+    background: #eff6ff; color: #1e40af; font-size: 12.5px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .demo-hint b { font-weight: 700; }
+  .panel-footer {
+    position: absolute; bottom: 26px; left: 0; right: 0;
+    text-align: center; font-size: 12px; color: #b0b8c6;
+  }
+
+  @media (max-width: 900px) {
+    .brand { display: none; }
+    .panel { width: 100%; min-width: 0; padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+<div id="app" v-cloak class="login-page">
+
+  <!-- 品牌区 -->
+  <div class="brand">
+    <div class="brand-inner">
+      <div class="brand-logo"><span class="mark">C</span> CMS 内容管理系统</div>
+      <h1>内容，从这里<br>开始生长</h1>
+      <p class="brand-sub">一站式内容创作、审核与发布平台</p>
+      <ul class="brand-points">
+        <li><i class="el-icon-circle-check"></i> 富文本创作，灵活排版</li>
+        <li><i class="el-icon-circle-check"></i> 权限精细到按钮级别</li>
+        <li><i class="el-icon-circle-check"></i> 安全可靠的轻量化部署</li>
+      </ul>
+    </div>
+    <div class="brand-foot">
+      <span><b>128</b> 篇文章</span><span class="sep"></span>
+      <span><b>96</b> 篇已发布</span><span class="sep"></span>
+      <span><b>342</b> 个媒体文件</span>
+    </div>
+  </div>
+
+  <!-- 登录表单 -->
+  <div class="panel">
+    <div class="login-box">
+      <h2>欢迎回来</h2>
+      <p class="login-sub">登录以继续管理您的内容</p>
+
+      <el-form ref="form" :model="form" :rules="rules" label-position="top"
+               @submit.native.prevent="handleLogin">
+        <el-form-item label="账号" prop="username">
+          <el-input v-model="form.username" prefix-icon="el-icon-user"
+                    placeholder="请输入用户名" size="large"></el-input>
+        </el-form-item>
+        <el-form-item label="密码" prop="password">
+          <el-input v-model="form.password" prefix-icon="el-icon-lock"
+                    type="password" show-password placeholder="请输入密码"
+                    size="large" @keyup.enter.native="handleLogin"></el-input>
+        </el-form-item>
+
+        <div class="login-options">
+          <el-checkbox v-model="form.remember">记住我</el-checkbox>
+          <a class="link" @click="forgot">忘记密码？</a>
+        </div>
+
+        <el-button type="primary" class="login-btn" :loading="loading" @click="handleLogin">
+          登 录
+        </el-button>
+      </el-form>
+
+      <div class="demo-hint">
+        <i class="el-icon-info"></i>
+        <span>演示账号：<b>admin</b> ／ 密码：<b>admin123</b>（已预填，直接登录即可）</span>
+      </div>
+    </div>
+    <div class="panel-footer">Express + Vue 2 + Element UI + SQLite</div>
+  </div>
+
+</div>
+
+<script src="vendor/vue.min.js"></script>
+<script src="vendor/element-ui.js"></script>
+<script src="vendor/zh-CN.js"></script>
+<script>
+Vue.use(ELEMENT, { locale: ELEMENT.lang.zhCN });
+
+new Vue({
+  el: '#app',
+  data: function () {
+    return {
+      loading: false,
+      form: { username: 'admin', password: 'admin123', remember: true },
+      rules: {
+        username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+        password: [
+          { required: true, message: '请输入密码', trigger: 'blur' },
+          { min: 6, message: '密码至少 6 位', trigger: 'blur' }
+        ]
+      }
+    };
+  },
+  methods: {
+    handleLogin: function () {
+      var self = this;
+      this.$refs.form.validate(function (valid) {
+        if (!valid) return;
+        self.loading = true;
+        setTimeout(function () {
+          window.location.href = 'index.html';
+        }, 700);
+      });
+    },
+    forgot: function () {
+      this.$message.info('演示环境：请联系系统管理员重置密码');
+    }
+  }
+});
+</script>
+</body>
+</html>
